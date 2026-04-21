@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="html-root">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة التحكم — الرمال الزرقاء</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --gold:#C9A84C;--gold-light:#E8C97A;--gold-dark:#9A7530;
+  --navy:#0A1628;--navy-mid:#0F2040;--navy-light:#1A3560;
+  --blue:#1B4F8C;--sidebar-w:260px;
+  --bg:#F0F4F8;--card:#FFFFFF;--border:#E2E8F0;
+  --text:#0A1628;--muted:#6B7A8D;--success:#10B981;--danger:#EF4444;--warn:#F59E0B;
+  --tr:all .3s cubic-bezier(.25,.46,.45,.94);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);direction:rtl;min-height:100vh;display:flex;}
+body.en{font-family:'Inter',sans-serif;direction:ltr;}
+
+/* ── LOGIN ── */
+#login-screen{
+  position:fixed;inset:0;z-index:9999;
+  background:linear-gradient(135deg,var(--navy) 0%,var(--navy-light) 100%);
+  display:flex;align-items:center;justify-content:center;
+}
+.login-box{
+  background:rgba(255,255,255,.05);backdrop-filter:blur(20px);
+  border:1px solid rgba(201,168,76,.25);border-radius:24px;
+  padding:48px 44px;width:100%;max-width:420px;text-align:center;
+}
+.login-logo{font-size:48px;margin-bottom:8px;}
+.login-title{font-size:22px;font-weight:900;color:var(--gold);margin-bottom:4px;}
+.login-sub{font-size:12px;color:rgba(255,255,255,.4);margin-bottom:36px;letter-spacing:1px;}
+.login-field{margin-bottom:16px;text-align:right;}
+body.en .login-field{text-align:left;}
+.login-field label{display:block;font-size:12px;color:rgba(255,255,255,.5);margin-bottom:6px;font-weight:600;}
+.login-field input{
+  width:100%;padding:13px 16px;
+  background:rgba(255,255,255,.07);border:1px solid rgba(201,168,76,.2);
+  border-radius:10px;color:#fff;font-size:14px;
+  font-family:inherit;outline:none;transition:var(--tr);direction:ltr;
+}
+.login-field input:focus{border-color:var(--gold);background:rgba(201,168,76,.08);}
+.login-btn{
+  width:100%;padding:14px;background:linear-gradient(135deg,var(--gold),var(--gold-dark));
+  color:var(--navy);border:none;border-radius:10px;font-size:15px;font-weight:800;
+  font-family:inherit;cursor:pointer;transition:var(--tr);margin-top:8px;
+}
+.login-btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(201,168,76,.4);}
+.login-err{color:#f87171;font-size:13px;margin-top:10px;display:none;}
+.login-lang{position:absolute;top:20px;left:20px;color:rgba(255,255,255,.5);font-size:12px;cursor:pointer;background:rgba(255,255,255,.07);padding:6px 14px;border-radius:100px;border:1px solid rgba(255,255,255,.15);}
+
+/* ── SIDEBAR ── */
+#app{display:none;width:100%;min-height:100vh;}
+.sidebar{
+  width:var(--sidebar-w);min-height:100vh;
+  background:linear-gradient(180deg,var(--navy) 0%,var(--navy-mid) 100%);
+  position:fixed;top:0;right:0;z-index:100;
+  display:flex;flex-direction:column;transition:var(--tr);
+  border-left:1px solid rgba(201,168,76,.12);
+}
+body.en .sidebar{right:auto;left:0;border-left:none;border-right:1px solid rgba(201,168,76,.12);}
+.sidebar-logo{padding:24px 20px;border-bottom:1px solid rgba(255,255,255,.06);}
+.s-logo-row{display:flex;align-items:center;gap:12px;}
+.s-logo-icon{width:44px;height:44px;background:linear-gradient(135deg,var(--gold),var(--gold-dark));border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;color:var(--navy);font-family:inherit;}
+.s-logo-text{font-size:14px;font-weight:800;color:var(--gold);line-height:1.2;}
+.s-logo-sub{font-size:9px;color:rgba(255,255,255,.3);letter-spacing:1px;font-family:'Inter',sans-serif;}
+.sidebar-nav{padding:16px 12px;flex:1;overflow-y:auto;}
+.nav-section-label{font-size:9px;color:rgba(255,255,255,.25);letter-spacing:2px;text-transform:uppercase;padding:0 8px;margin:20px 0 6px;}
+.nav-item{
+  display:flex;align-items:center;gap:12px;padding:11px 14px;
+  border-radius:12px;cursor:pointer;transition:var(--tr);color:rgba(255,255,255,.55);
+  font-size:13.5px;font-weight:600;margin-bottom:3px;position:relative;
+}
+.nav-item:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.88);}
+.nav-item.active{background:rgba(201,168,76,.14);color:var(--gold);}
+.nav-item.active::before{content:'';position:absolute;right:-12px;top:50%;transform:translateY(-50%);width:3px;height:20px;background:var(--gold);border-radius:2px;}
+body.en .nav-item.active::before{right:auto;left:-12px;}
+.nav-icon{font-size:18px;flex-shrink:0;}
+.nav-badge{margin-right:auto;background:var(--danger);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:100px;}
+body.en .nav-badge{margin-right:0;margin-left:auto;}
+.sidebar-footer{padding:16px 12px;border-top:1px solid rgba(255,255,255,.06);}
+.s-user{display:flex;align-items:center;gap:10px;padding:10px;background:rgba(255,255,255,.04);border-radius:12px;}
+.s-avatar{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--gold),var(--gold-dark));display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:var(--navy);flex-shrink:0;}
+.s-user-name{font-size:13px;font-weight:700;color:#fff;}
+.s-user-role{font-size:10px;color:rgba(255,255,255,.4);}
+.logout-btn{width:100%;margin-top:8px;padding:9px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.2);color:#f87171;border-radius:10px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;transition:var(--tr);}
+.logout-btn:hover{background:rgba(239,68,68,.22);}
+
+/* ── MAIN ── */
+.main{
+  margin-right:var(--sidebar-w);width:calc(100% - var(--sidebar-w));
+  min-height:100vh;display:flex;flex-direction:column;
+}
+body.en .main{margin-right:0;margin-left:var(--sidebar-w);}
+
+/* TOPBAR */
+.topbar{
+  background:var(--card);border-bottom:1px solid var(--border);
+  padding:0 32px;height:68px;display:flex;align-items:center;
+  justify-content:space-between;position:sticky;top:0;z-index:50;
+}
+.page-title{font-size:18px;font-weight:800;color:var(--text);}
+.page-sub{font-size:12px;color:var(--muted);margin-top:2px;}
+.topbar-right{display:flex;align-items:center;gap:12px;}
+.lang-switch{display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--border);padding:7px 14px;border-radius:100px;font-size:12px;font-weight:600;cursor:pointer;color:var(--muted);transition:var(--tr);}
+.lang-switch:hover{border-color:var(--gold);color:var(--gold);}
+.notif-btn{position:relative;width:38px;height:38px;border-radius:10px;background:var(--bg);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;transition:var(--tr);}
+.notif-btn:hover{border-color:var(--gold);}
+.notif-dot{position:absolute;top:6px;right:6px;width:8px;height:8px;background:var(--danger);border-radius:50%;border:2px solid var(--card);}
+.site-link{display:flex;align-items:center;gap:6px;padding:8px 16px;background:linear-gradient(135deg,var(--gold),var(--gold-dark));color:var(--navy);border-radius:10px;font-size:12px;font-weight:800;text-decoration:none;transition:var(--tr);}
+.site-link:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(201,168,76,.3);}
+
+/* PAGE */
+.page{display:none;padding:32px;}
+.page.active{display:block;}
+
+/* STATS GRID */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:28px;}
+.stat-card{background:var(--card);border-radius:16px;padding:22px;border:1px solid var(--border);transition:var(--tr);position:relative;overflow:hidden;}
+.stat-card::after{content:'';position:absolute;top:0;right:0;width:4px;height:100%;border-radius:0 16px 16px 0;}
+body.en .stat-card::after{right:auto;left:0;border-radius:16px 0 0 16px;}
+.stat-card.gold::after{background:linear-gradient(180deg,var(--gold),var(--gold-dark));}
+.stat-card.blue::after{background:linear-gradient(180deg,#3B82F6,#1D4ED8);}
+.stat-card.green::after{background:linear-gradient(180deg,var(--success),#059669);}
+.stat-card.red::after{background:linear-gradient(180deg,var(--danger),#DC2626);}
+.stat-card:hover{transform:translateY(-3px);box-shadow:0 12px 35px rgba(0,0,0,.08);}
+.stat-icon{font-size:28px;margin-bottom:12px;display:block;}
+.stat-num{font-size:32px;font-weight:900;color:var(--text);display:block;line-height:1;}
+.stat-label{font-size:12px;color:var(--muted);margin-top:5px;font-weight:600;}
+.stat-change{font-size:11px;margin-top:8px;display:flex;align-items:center;gap:4px;}
+.stat-change.up{color:var(--success);}
+.stat-change.down{color:var(--danger);}
+
+/* CARDS */
+.card{background:var(--card);border-radius:16px;border:1px solid var(--border);overflow:hidden;margin-bottom:20px;}
+.card-header{padding:18px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.card-title{font-size:15px;font-weight:800;color:var(--text);}
+.card-body{padding:24px;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;margin-bottom:20px;}
+
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;}
+.tbl th{background:var(--bg);padding:11px 16px;text-align:right;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.5px;border-bottom:1px solid var(--border);}
+body.en .tbl th{text-align:left;}
+.tbl td{padding:13px 16px;font-size:13px;border-bottom:1px solid var(--border);color:var(--text);}
+.tbl tr:last-child td{border:none;}
+.tbl tr:hover td{background:rgba(201,168,76,.03);}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:100px;font-size:11px;font-weight:700;}
+.badge-green{background:rgba(16,185,129,.1);color:#059669;}
+.badge-blue{background:rgba(59,130,246,.1);color:#2563EB;}
+.badge-gold{background:rgba(201,168,76,.12);color:var(--gold-dark);}
+.badge-red{background:rgba(239,68,68,.1);color:#DC2626;}
+.badge-gray{background:rgba(107,114,128,.1);color:#4B5563;}
+
+/* VISITOR TABLE specifics */
+.visitor-flag{font-size:18px;}
+.visitor-device{font-size:16px;}
+.online-dot{width:8px;height:8px;border-radius:50%;background:var(--success);display:inline-block;animation:vpulse 2s infinite;}
+@keyframes vpulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+
+/* CHART BARS */
+.chart-wrap{display:flex;align-items:flex-end;gap:6px;height:120px;padding:0 4px;}
+.chart-bar-group{display:flex;flex-direction:column;align-items:center;flex:1;gap:4px;}
+.chart-bar{width:100%;border-radius:6px 6px 0 0;transition:all .6s ease;cursor:pointer;min-height:4px;}
+.chart-bar:hover{opacity:.8;}
+.chart-lbl{font-size:9px;color:var(--muted);font-weight:600;}
+
+/* MINI CHART (sparkline) */
+.spark{width:80px;height:30px;}
+
+/* FORM CONTROLS */
+.ctrl-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.ctrl-group{display:flex;flex-direction:column;gap:5px;}
+.ctrl-group label{font-size:11.5px;font-weight:700;color:var(--muted);}
+.ctrl-input,.ctrl-select,.ctrl-textarea{
+  padding:10px 14px;background:var(--bg);border:1px solid var(--border);
+  border-radius:10px;font-size:13px;font-family:inherit;color:var(--text);
+  outline:none;transition:var(--tr);direction:rtl;
+}
+body.en .ctrl-input,body.en .ctrl-select,body.en .ctrl-textarea{direction:ltr;}
+.ctrl-input:focus,.ctrl-select:focus,.ctrl-textarea:focus{border-color:var(--gold);background:#fff;}
+.ctrl-textarea{resize:vertical;min-height:90px;}
+.ctrl-toggle{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--bg);border:1px solid var(--border);border-radius:10px;}
+.toggle-sw{position:relative;width:44px;height:24px;flex-shrink:0;}
+.toggle-sw input{opacity:0;width:0;height:0;}
+.toggle-track{position:absolute;inset:0;background:#CBD5E0;border-radius:100px;cursor:pointer;transition:.3s;}
+.toggle-sw input:checked + .toggle-track{background:var(--gold);}
+.toggle-track::before{content:'';position:absolute;width:18px;height:18px;right:3px;top:3px;background:#fff;border-radius:50%;transition:.3s;box-shadow:0 1px 4px rgba(0,0,0,.2);}
+body.en .toggle-track::before{right:auto;left:3px;}
+.toggle-sw input:checked + .toggle-track::before{transform:translateX(-20px);}
+body.en .toggle-sw input:checked + .toggle-track::before{transform:translateX(20px);}
+
+/* SAVE BTN */
+.save-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 24px;background:linear-gradient(135deg,var(--gold),var(--gold-dark));color:var(--navy);border:none;border-radius:10px;font-size:13px;font-weight:800;font-family:inherit;cursor:pointer;transition:var(--tr);}
+.save-btn:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(201,168,76,.35);}
+.del-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);color:var(--danger);border-radius:10px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;transition:var(--tr);}
+.del-btn:hover{background:rgba(239,68,68,.18);}
+
+/* PROGRESS */
+.progress-row{display:flex;flex-direction:column;gap:10px;}
+.progress-item{display:flex;flex-direction:column;gap:5px;}
+.progress-top{display:flex;justify-content:space-between;align-items:center;}
+.progress-name{font-size:12.5px;font-weight:600;color:var(--text);}
+.progress-pct{font-size:12px;font-weight:700;color:var(--muted);}
+.progress-track{height:6px;background:var(--border);border-radius:100px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--gold),var(--gold-dark));}
+
+/* ALERT */
+.alert{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-radius:12px;margin-bottom:12px;font-size:13px;}
+.alert-success{background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.2);color:#059669;}
+.alert-warn{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);color:#B45309;}
+.alert-info{background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.2);color:#1D4ED8;}
+
+/* TOAST */
+#toast{
+  position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:var(--navy);color:#fff;padding:13px 24px;border-radius:12px;
+  font-size:13px;font-weight:600;border:1px solid rgba(201,168,76,.3);
+  transition:transform .4s ease,opacity .4s ease;opacity:0;z-index:9998;
+  white-space:nowrap;
+}
+#toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+
+/* MAP PLACEHOLDER */
+.map-placeholder{
+  background:linear-gradient(135deg,var(--navy),var(--navy-light));
+  border-radius:12px;height:220px;display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+}
+.map-dots{position:absolute;inset:0;}
+.map-dot{position:absolute;width:12px;height:12px;border-radius:50%;background:var(--gold);opacity:.8;animation:mapPulse 2s ease-in-out infinite;}
+@keyframes mapPulse{0%,100%{transform:scale(1);opacity:.8;}50%{transform:scale(1.6);opacity:.3;}}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .sidebar{transform:translateX(100%);}
+  body.en .sidebar{transform:translateX(-100%);}
+  .sidebar.open{transform:translateX(0);}
+  .main{margin-right:0!important;margin-left:0!important;width:100%;}
+  .stats-grid{grid-template-columns:1fr 1fr;}
+  .two-col,.three-col,.ctrl-row{grid-template-columns:1fr;}
+}
+@media(max-width:520px){.stats-grid{grid-template-columns:1fr;}.page{padding:16px;}}
+</style>
+</head>
+<body>
+
+<!-- ══════════ LOGIN SCREEN ══════════ -->
+<div id="login-screen">
+  <button class="login-lang" onclick="toggleLoginLang()">🌐 English</button>
+  <div class="login-box">
+    <div class="login-logo">🏗️</div>
+    <div class="login-title" id="l-title">لوحة التحكم</div>
+    <div class="login-sub" id="l-sub">ALREMAL ALZARQA · ADMIN PANEL</div>
+    <div class="login-field">
+      <label id="l-user">اسم المستخدم</label>
+      <input type="text" id="inp-user" placeholder="admin" autocomplete="username">
+    </div>
+    <div class="login-field">
+      <label id="l-pass">كلمة المرور</label>
+      <input type="password" id="inp-pass" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <button class="login-btn" id="l-btn" onclick="doLogin()">دخول →</button>
+    <div class="login-err" id="l-err">❌ بيانات الدخول غير صحيحة</div>
+  </div>
+</div>
+
+<!-- ══════════ MAIN APP ══════════ -->
+<div id="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="s-logo-row">
+        <div class="s-logo-icon">ر ز</div>
+        <div>
+          <div class="s-logo-text" id="s-brand">لوحة التحكم</div>
+          <div class="s-logo-sub">ADMIN PANEL</div>
+        </div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label" id="ns-main">الرئيسية</div>
+      <div class="nav-item active" onclick="showPage('dashboard',this)">
+        <span class="nav-icon">📊</span><span data-ar="لوحة البيانات" data-en="Dashboard">لوحة البيانات</span>
+      </div>
+      <div class="nav-item" onclick="showPage('visitors',this)">
+        <span class="nav-icon">👥</span><span data-ar="الزوار" data-en="Visitors">الزوار</span>
+        <span class="nav-badge" id="online-count">3</span>
+      </div>
+      <div class="nav-item" onclick="showPage('analytics',this)">
+        <span class="nav-icon">📈</span><span data-ar="الإحصائيات" data-en="Analytics">الإحصائيات</span>
+      </div>
+      <div class="nav-item" onclick="showPage('inquiries',this)">
+        <span class="nav-icon">📬</span><span data-ar="الاستفسارات" data-en="Inquiries">الاستفسارات</span>
+        <span class="nav-badge" id="inq-count">5</span>
+      </div>
+
+      <div class="nav-section-label" id="ns-content">المحتوى</div>
+      <div class="nav-item" onclick="showPage('site-info',this)">
+        <span class="nav-icon">🏢</span><span data-ar="معلومات الشركة" data-en="Company Info">معلومات الشركة</span>
+      </div>
+      <div class="nav-item" onclick="showPage('services',this)">
+        <span class="nav-icon">⚙️</span><span data-ar="الخدمات" data-en="Services">الخدمات</span>
+      </div>
+      <div class="nav-item" onclick="showPage('projects',this)">
+        <span class="nav-icon">🏗️</span><span data-ar="المشاريع" data-en="Projects">المشاريع</span>
+      </div>
+      <div class="nav-item" onclick="showPage('hero',this)">
+        <span class="nav-icon">🖼️</span><span data-ar="الواجهة الرئيسية" data-en="Hero Section">الواجهة الرئيسية</span>
+      </div>
+
+      <div class="nav-section-label" id="ns-settings">الإعدادات</div>
+      <div class="nav-item" onclick="showPage('appearance',this)">
+        <span class="nav-icon">🎨</span><span data-ar="المظهر والألوان" data-en="Appearance">المظهر والألوان</span>
+      </div>
+      <div class="nav-item" onclick="showPage('seo',this)">
+        <span class="nav-icon">🔍</span><span data-ar="SEO وتحسين محركات" data-en="SEO Settings">SEO وتحسين محركات</span>
+      </div>
+      <div class="nav-item" onclick="showPage('settings',this)">
+        <span class="nav-icon">🔒</span><span data-ar="إعدادات النظام" data-en="System Settings">إعدادات النظام</span>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="s-user">
+        <div class="s-avatar">م</div>
+        <div>
+          <div class="s-user-name" id="s-username">مدير النظام</div>
+          <div class="s-user-role" id="s-role">مشرف رئيسي</div>
+        </div>
+      </div>
+      <button class="logout-btn" id="l-out" onclick="doLogout()">⬅ تسجيل الخروج</button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div>
+        <div class="page-title" id="pg-title">لوحة البيانات</div>
+        <div class="page-sub" id="pg-sub">مرحباً بك — آخر تحديث: الآن</div>
+      </div>
+      <div class="topbar-right">
+        <button class="lang-switch" onclick="toggleLang()">🌐 <span id="lang-lbl">English</span></button>
+        <div class="notif-btn" title="Notifications">🔔<span class="notif-dot"></span></div>
+        <a href="index.html" target="_blank" class="site-link">🌐 <span data-ar="عرض الموقع" data-en="View Site">عرض الموقع</span></a>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: DASHBOARD ═══ -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card gold">
+          <span class="stat-icon">👁️</span>
+          <span class="stat-num" id="s-total-visits">1,847</span>
+          <div class="stat-label" data-ar="إجمالي الزيارات" data-en="Total Visits">إجمالي الزيارات</div>
+          <div class="stat-change up">▲ 12.4% <span data-ar="هذا الأسبوع" data-en="this week">هذا الأسبوع</span></div>
+        </div>
+        <div class="stat-card blue">
+          <span class="stat-icon">🟢</span>
+          <span class="stat-num" id="s-online">3</span>
+          <div class="stat-label" data-ar="متصلون الآن" data-en="Online Now">متصلون الآن</div>
+          <div class="stat-change up">▲ <span data-ar="نشط" data-en="active">نشط</span></div>
+        </div>
+        <div class="stat-card green">
+          <span class="stat-icon">📬</span>
+          <span class="stat-num">5</span>
+          <div class="stat-label" data-ar="استفسارات جديدة" data-en="New Inquiries">استفسارات جديدة</div>
+          <div class="stat-change up">▲ 3 <span data-ar="اليوم" data-en="today">اليوم</span></div>
+        </div>
+        <div class="stat-card red">
+          <span class="stat-icon">⏱️</span>
+          <span class="stat-num">3:24</span>
+          <div class="stat-label" data-ar="متوسط وقت التصفح" data-en="Avg. Session">متوسط وقت التصفح</div>
+          <div class="stat-change up">▲ 0:42 <span data-ar="تحسن" data-en="improved">تحسن</span></div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <!-- Visits chart -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title" data-ar="الزيارات اليومية (آخر 7 أيام)" data-en="Daily Visits (Last 7 Days)">الزيارات اليومية (آخر 7 أيام)</div>
+          </div>
+          <div class="card-body">
+            <div class="chart-wrap" id="visits-chart"></div>
+          </div>
+        </div>
+        <!-- Traffic sources -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title" data-ar="مصادر الزيارات" data-en="Traffic Sources">مصادر الزيارات</div>
+          </div>
+          <div class="card-body">
+            <div class="progress-row">
+              <div class="progress-item">
+                <div class="progress-top"><span class="progress-name" data-ar="بحث مباشر (Google)" data-en="Organic Search">بحث مباشر (Google)</span><span class="progress-pct">48%</span></div>
+                <div class="progress-track"><div class="progress-fill" style="width:48%;background:linear-gradient(90deg,#3B82F6,#1D4ED8)"></div></div>
+              </div>
+              <div class="progress-item">
+                <div class="progress-top"><span class="progress-name" data-ar="وسائل التواصل" data-en="Social Media">وسائل التواصل</span><span class="progress-pct">27%</span></div>
+                <div class="progress-track"><div class="progress-fill" style="width:27%;background:linear-gradient(90deg,#8B5CF6,#6D28D9)"></div></div>
+              </div>
+              <div class="progress-item">
+                <div class="progress-top"><span class="progress-name" data-ar="زيارة مباشرة" data-en="Direct">زيارة مباشرة</span><span class="progress-pct">18%</span></div>
+                <div class="progress-track"><div class="progress-fill" style="width:18%;"></div></div>
+              </div>
+              <div class="progress-item">
+                <div class="progress-top"><span class="progress-name" data-ar="إحالة (روابط)" data-en="Referral">إحالة (روابط)</span><span class="progress-pct">7%</span></div>
+                <div class="progress-track"><div class="progress-fill" style="width:7%;background:linear-gradient(90deg,#10B981,#059669)"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent visitors -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title" data-ar="آخر الزوار" data-en="Recent Visitors">آخر الزوار</div>
+          <button class="save-btn" style="padding:7px 16px;font-size:12px;" onclick="showPage('visitors',document.querySelector('[onclick*=visitors]'))">
+            <span data-ar="عرض الكل" data-en="View All">عرض الكل</span>
+          </button>
+        </div>
+        <div class="card-body" style="padding:0;">
+          <table class="tbl">
+            <thead><tr>
+              <th data-ar="الدولة" data-en="Country">الدولة</th>
+              <th data-ar="المدينة" data-en="City">المدينة</th>
+              <th data-ar="الجهاز" data-en="Device">الجهاز</th>
+              <th data-ar="الصفحة" data-en="Page">الصفحة</th>
+              <th data-ar="المدة" data-en="Duration">المدة</th>
+              <th data-ar="الحالة" data-en="Status">الحالة</th>
+            </tr></thead>
+            <tbody id="recent-visitors-tbl"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Quick alerts -->
+      <div class="alert alert-success">✅ <span data-ar="الموقع يعمل بشكل ممتاز — سرعة التحميل: 1.2 ثانية" data-en="Site running perfectly — Load time: 1.2s">الموقع يعمل بشكل ممتاز — سرعة التحميل: 1.2 ثانية</span></div>
+      <div class="alert alert-warn">⚠️ <span data-ar="5 استفسارات جديدة بانتظار الرد — يُنصح بالرد خلال 24 ساعة" data-en="5 new inquiries awaiting response — Please reply within 24 hours">5 استفسارات جديدة بانتظار الرد — يُنصح بالرد خلال 24 ساعة</span></div>
+    </div>
+
+    <!-- ═══ PAGE: VISITORS ═══ -->
+    <div class="page" id="page-visitors">
+      <div class="stats-grid" style="grid-template-columns:repeat(4,1fr)">
+        <div class="stat-card gold"><span class="stat-icon">🌍</span><span class="stat-num">14</span><div class="stat-label" data-ar="دول مختلفة" data-en="Countries">دول مختلفة</div></div>
+        <div class="stat-card blue"><span class="stat-icon">🟢</span><span class="stat-num" id="v-online">3</span><div class="stat-label" data-ar="متصل الآن" data-en="Online Now">متصل الآن</div></div>
+        <div class="stat-card green"><span class="stat-icon">📱</span><span class="stat-num">62%</span><div class="stat-label" data-ar="زيارات الجوال" data-en="Mobile Visits">زيارات الجوال</div></div>
+        <div class="stat-card red"><span class="stat-icon">🔄</span><span class="stat-num">34%</span><div class="stat-label" data-ar="معدل الارتداد" data-en="Bounce Rate">معدل الارتداد</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title" data-ar="سجل الزوار الكامل" data-en="Full Visitor Log">سجل الزوار الكامل</div>
+          <div style="display:flex;gap:8px;">
+            <select class="ctrl-select" style="padding:6px 12px;font-size:12px;" onchange="filterVisitors(this.value)">
+              <option value="all" data-ar="الكل" data-en="All">الكل</option>
+              <option value="online" data-ar="متصل الآن" data-en="Online">متصل الآن</option>
+              <option value="sa" data-ar="السعودية" data-en="Saudi Arabia">السعودية</option>
+            </select>
+            <button class="save-btn" style="padding:7px 14px;font-size:12px;" onclick="exportVisitors()">
+              📥 <span data-ar="تصدير CSV" data-en="Export CSV">تصدير CSV</span>
+            </button>
+          </div>
+        </div>
+        <div class="card-body" style="padding:0;overflow-x:auto;">
+          <table class="tbl" id="full-visitors-tbl">
+            <thead><tr>
+              <th>#</th>
+              <th data-ar="الدولة" data-en="Country">الدولة</th>
+              <th data-ar="المدينة / المنطقة" data-en="City / Region">المدينة / المنطقة</th>
+              <th data-ar="الجهاز" data-en="Device">الجهاز</th>
+              <th data-ar="المتصفح" data-en="Browser">المتصفح</th>
+              <th data-ar="الصفحة الحالية" data-en="Current Page">الصفحة الحالية</th>
+              <th data-ar="وقت الدخول" data-en="Entry Time">وقت الدخول</th>
+              <th data-ar="المدة" data-en="Duration">المدة</th>
+              <th data-ar="الحالة" data-en="Status">الحالة</th>
+            </tr></thead>
+            <tbody id="visitors-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header"><div class="card-title" data-ar="أكثر الدول زيارةً" data-en="Top Countries">أكثر الدول زيارةً</div></div>
+          <div class="card-body">
+            <div class="progress-row" id="countries-chart"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title" data-ar="خريطة الزوار" data-en="Visitor Map">خريطة الزوار</div></div>
+          <div class="card-body" style="padding:0;">
+            <div class="map-placeholder">
+              <div class="map-dots" id="map-dots"></div>
+              <div style="color:rgba(255,255,255,.3);font-size:13px;z-index:1;" data-ar="توزيع جغرافي للزوار" data-en="Geographic Distribution">توزيع جغرافي للزوار</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: ANALYTICS ═══ -->
+    <div class="page" id="page-analytics">
+      <div class="three-col">
+        <div class="stat-card gold"><span class="stat-icon">👁️</span><span class="stat-num">1,847</span><div class="stat-label" data-ar="إجمالي المشاهدات" data-en="Total Views">إجمالي المشاهدات</div></div>
+        <div class="stat-card blue"><span class="stat-icon">👤</span><span class="stat-num">1,203</span><div class="stat-label" data-ar="زوار فريدون" data-en="Unique Visitors">زوار فريدون</div></div>
+        <div class="stat-card green"><span class="stat-icon">📄</span><span class="stat-num">4.7</span><div class="stat-label" data-ar="صفحات/جلسة" data-en="Pages/Session">صفحات/جلسة</div></div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header"><div class="card-title" data-ar="أكثر الصفحات زيارةً" data-en="Most Visited Pages">أكثر الصفحات زيارةً</div></div>
+          <div class="card-body">
+            <div class="progress-row">
+              <div class="progress-item"><div class="progress-top"><span class="progress-name">/ <span data-ar="(الرئيسية)" data-en="(Home)">(الرئيسية)</span></span><span class="progress-pct">42%</span></div><div class="progress-track"><div class="progress-fill" style="width:42%"></div></div></div>
+              <div class="progress-item"><div class="progress-top"><span class="progress-name">#services</span><span class="progress-pct">28%</span></div><div class="progress-track"><div class="progress-fill" style="width:28%;background:linear-gradient(90deg,#8B5CF6,#6D28D9)"></div></div></div>
+              <div class="progress-item"><div class="progress-top"><span class="progress-name">#projects</span><span class="progress-pct">18%</span></div><div class="progress-track"><div class="progress-fill" style="width:18%;background:linear-gradient(90deg,#10B981,#059669)"></div></div></div>
+              <div class="progress-item"><div class="progress-top"><span class="progress-name">#contact</span><span class="progress-pct">12%</span></div><div class="progress-track"><div class="progress-fill" style="width:12%;background:linear-gradient(90deg,#F59E0B,#D97706)"></div></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title" data-ar="الأجهزة المستخدمة" data-en="Devices Used">الأجهزة المستخدمة</div></div>
+          <div class="card-body">
+            <div class="progress-row">
+              <div class="progress-item"><div class="progress-top"><span class="progress-name">📱 <span data-ar="جوال" data-en="Mobile">جوال</span></span><span class="progress-pct">62%</span></div><div class="progress-track"><div class="progress-fill" style="width:62%"></div></div></div>
+              <div class="progress-item"><div class="progress-top"><span class="progress-name">💻 <span data-ar="حاسوب" data-en="Desktop">حاسوب</span></span><span class="progress-pct">31%</span></div><div class="progress-track"><div class="progress-fill" style="width:31%;background:linear-gradient(90deg,#3B82F6,#1D4ED8)"></div></div></div>
+              <div class="progress-item"><div class="progress-top"><span class="progress-name">📟 <span data-ar="تابلت" data-en="Tablet">تابلت</span></span><span class="progress-pct">7%</span></div><div class="progress-track"><div class="progress-fill" style="width:7%;background:linear-gradient(90deg,#10B981,#059669)"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title" data-ar="الزيارات الشهرية (2025)" data-en="Monthly Visits (2025)">الزيارات الشهرية (2025)</div></div>
+        <div class="card-body"><div class="chart-wrap" id="monthly-chart" style="height:150px;"></div></div>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: INQUIRIES ═══ -->
+    <div class="page" id="page-inquiries">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title" data-ar="الاستفسارات الواردة" data-en="Received Inquiries">الاستفسارات الواردة</div>
+          <span class="badge badge-red">5 <span data-ar="جديد" data-en="new">جديد</span></span>
+        </div>
+        <div class="card-body" style="padding:0;overflow-x:auto;">
+          <table class="tbl">
+            <thead><tr>
+              <th>#</th>
+              <th data-ar="الاسم" data-en="Name">الاسم</th>
+              <th data-ar="الجوال" data-en="Phone">الجوال</th>
+              <th data-ar="البريد" data-en="Email">البريد</th>
+              <th data-ar="نوع المشروع" data-en="Project Type">نوع المشروع</th>
+              <th data-ar="التاريخ" data-en="Date">التاريخ</th>
+              <th data-ar="الحالة" data-en="Status">الحالة</th>
+              <th data-ar="إجراء" data-en="Action">إجراء</th>
+            </tr></thead>
+            <tbody id="inquiries-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: COMPANY INFO ═══ -->
+    <div class="page" id="page-site-info">
+      <div class="card">
+        <div class="card-header"><div class="card-title" data-ar="معلومات الشركة الأساسية" data-en="Basic Company Information">معلومات الشركة الأساسية</div></div>
+        <div class="card-body">
+          <div class="ctrl-row">
+            <div class="ctrl-group"><label data-ar="اسم الشركة (عربي)" data-en="Company Name (Arabic)">اسم الشركة (عربي)</label><input class="ctrl-input" id="ci-name-ar" value="الرمال الزرقاء للمقاولات العامة"></div>
+            <div class="ctrl-group"><label data-ar="اسم الشركة (إنجليزي)" data-en="Company Name (English)">اسم الشركة (إنجليزي)</label><input class="ctrl-input" id="ci-name-en" value="Alzarqa Alremal General Contracting" dir="ltr"></div>
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-group"><label data-ar="رقم الهاتف" data-en="Phone Number">رقم الهاتف</label><input class="ctrl-input" id="ci-phone" value="+966 13 XXX XXXX" dir="ltr"></div>
+            <div class="ctrl-group"><label data-ar="واتساب" data-en="WhatsApp">واتساب</label><input class="ctrl-input" id="ci-whatsapp" value="+966 5X XXX XXXX" dir="ltr"></div>
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-group"><label data-ar="البريد الإلكتروني" data-en="Email">البريد الإلكتروني</label><input class="ctrl-input" id="ci-email" value="info@bluesands-sa.com" dir="ltr"></div>
+            <div class="ctrl-group"><label data-ar="سنة التأسيس" data-en="Founded Year">سنة التأسيس</label><input class="ctrl-input" id="ci-year" value="2005" dir="ltr"></div>
+          </div>
+          <div class="ctrl-group" style="margin-bottom:14px;"><label data-ar="العنوان (عربي)" data-en="Address (Arabic)">العنوان (عربي)</label><input class="ctrl-input" id="ci-addr-ar" value="الدمام، المنطقة الشرقية، المملكة العربية السعودية"></div>
+          <div class="ctrl-group" style="margin-bottom:20px;"><label data-ar="العنوان (إنجليزي)" data-en="Address (English)">العنوان (إنجليزي)</label><input class="ctrl-input" id="ci-addr-en" value="Dammam, Eastern Province, Saudi Arabia" dir="ltr"></div>
+          <button class="save-btn" onclick="saveInfo()">💾 <span data-ar="حفظ المعلومات" data-en="Save Information">حفظ المعلومات</span></button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title" data-ar="إحصائيات الهيرو" data-en="Hero Statistics">إحصائيات الهيرو</div></div>
+        <div class="card-body">
+          <div class="ctrl-row">
+            <div class="ctrl-group"><label data-ar="عدد المشاريع (عدد+)" data-en="Projects Count">عدد المشاريع</label><input class="ctrl-input" value="500+"></div>
+            <div class="ctrl-group"><label data-ar="سنوات الخبرة" data-en="Years Experience">سنوات الخبرة</label><input class="ctrl-input" value="20+"></div>
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-group"><label data-ar="عدد العملاء" data-en="Clients Count">عدد العملاء</label><input class="ctrl-input" value="150+"></div>
+            <div class="ctrl-group"><label data-ar="مناطق التغطية" data-en="Coverage Regions">مناطق التغطية</label><input class="ctrl-input" value="12"></div>
+          </div>
+          <button class="save-btn" onclick="saveInfo()">💾 <span data-ar="حفظ" data-en="Save">حفظ</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: SERVICES ═══ -->
+    <div class="page" id="page-services">
+      <div class="alert alert-info">ℹ️ <span data-ar="التعديلات هنا ستنعكس مباشرةً على الموقع" data-en="Changes here reflect directly on the website">التعديلات هنا ستنعكس مباشرةً على الموقع</span></div>
+      <div id="services-list"></div>
+      <button class="save-btn" onclick="saveInfo()">💾 <span data-ar="حفظ جميع الخدمات" data-en="Save All Services">حفظ جميع الخدمات</span></button>
+    </div>
+
+    <!-- ═══ PAGE: PROJECTS ═══ -->
+    <div class="page" id="page-projects">
+      <div id="projects-list"></div>
+      <div class="card" style="margin-top:20px;">
+        <div class="card-header"><div class="card-title" data-ar="إضافة مشروع جديد" data-en="Add New Project">إضافة مشروع جديد</div></div>
+        <div class="card-body">
+          <div class="ctrl-row">
+            <div class="ctrl-group"><label data-ar="اسم المشروع (عربي)" data-en="Project Name (AR)">اسم المشروع (عربي)</label><input class="ctrl-input" id="np-name-ar" placeholder="اسم المشروع"></div>
+            <div class="ctrl-group"><label data-ar="اسم المشروع (إنجليزي)" data-en="Project Name (EN)">اسم المشروع (إنجليزي)</label><input class="ctrl-input" id="np-name-en" placeholder="Project Name" dir="ltr"></div>
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-group"><label data-ar="الموقع" data-en="Location">الموقع</label><input class="ctrl-input" id="np-loc" placeholder="المدينة"></div>
+            <div class="ctrl-group"><label data-ar="التصنيف" data-en="Category">التصنيف</label>
+              <select class="ctrl-select" id="np-cat">
+                <option data-ar="تجاري" data-en="Commercial">تجاري</option>
+                <option data-ar="سكني" data-en="Residential">سكني</option>
+                <option data-ar="صناعي" data-en="Industrial">صناعي</option>
+                <option data-ar="ديني" data-en="Religious">ديني</option>
+                <option data-ar="بنية تحتية" data-en="Infrastructure">بنية تحتية</option>
+              </select>
+            </div>
+          </div>
+          <div class="ctrl-group" style="margin-bottom:14px;"><label data-ar="وصف المشروع" data-en="Description">وصف المشروع</label><textarea class="ctrl-textarea" id="np-desc" placeholder="اكتب وصفاً تفصيلياً..."></textarea></div>
+          <button class="save-btn" onclick="addProject()">➕ <span data-ar="إضافة المشروع" data-en="Add Project">إضافة المشروع</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: HERO ═══ -->
+    <div class="page" id="page-hero">
+      <div class="card">
+        <div class="card-header"><div class="card-title" data-ar="محتوى الهيرو" data-en="Hero Content">محتوى الهيرو</div></div>
+        <div class="card-body">
+          <div class="ctrl-row">
+            <div class="ctrl-group"><label data-ar="العنوان الرئيسي (عربي)" data-en="Main Title (AR)">العنوان الرئيسي (عربي)</label><input class="ctrl-input" value="نبني المستقبل بجودة لا تُضاهى"></div>
+            <div class="ctrl-group"><label data-ar="العنوان الرئيسي (إنجليزي)" data-en="Main Title (EN)">العنوان الرئيسي (إنجليزي)</label><input class="ctrl-input" value="Building the Future with Unmatched Quality" dir="ltr"></div>
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-group"><label data-ar="نص الوصف (عربي)" data-en="Description (AR)">نص الوصف (عربي)</label><textarea class="ctrl-textarea" style="min-height:70px">شركة الرمال الزرقاء للمقاولات العامة — خبرة تمتد لأكثر من ٢٠ عاماً</textarea></div>
+            <div class="ctrl-group"><label data-ar="نص الوصف (إنجليزي)" data-en="Description (EN)">نص الوصف (إنجليزي)</label><textarea class="ctrl-textarea" style="min-height:70px" dir="ltr">Alzarqa Alremal General Contracting — over 20 years of expertise</textarea></div>
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-group"><label data-ar="نص زر CTA الأول (عربي)" data-en="CTA Button 1 (AR)">نص زر CTA الأول</label><input class="ctrl-input" value="استعرض مشاريعنا ←"></div>
+            <div class="ctrl-group"><label data-ar="نص زر CTA الثاني (عربي)" data-en="CTA Button 2 (AR)">نص زر CTA الثاني</label><input class="ctrl-input" value="احصل على عرض سعر"></div>
+          </div>
+          <button class="save-btn" onclick="saveInfo()">💾 <span data-ar="حفظ التغييرات" data-en="Save Changes">حفظ التغييرات</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: APPEARANCE ═══ -->
+    <div class="page" id="page-appearance">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header"><div class="card-title" data-ar="الألوان الرئيسية" data-en="Primary Colors">الألوان الرئيسية</div></div>
+          <div class="card-body">
+            <div class="ctrl-group" style="margin-bottom:14px;">
+              <label data-ar="اللون الذهبي (الرئيسي)" data-en="Gold Color (Primary)">اللون الذهبي (الرئيسي)</label>
+              <div style="display:flex;gap:10px;align-items:center;">
+                <input type="color" value="#C9A84C" style="width:48px;height:38px;border-radius:8px;border:1px solid var(--border);cursor:pointer;" onchange="previewColor('--gold',this.value)">
+                <input class="ctrl-input" value="#C9A84C" dir="ltr" style="flex:1;">
+              </div>
+            </div>
+            <div class="ctrl-group" style="margin-bottom:14px;">
+              <label data-ar="اللون الكحلي (الخلفية)" data-en="Navy Color (Background)">اللون الكحلي (الخلفية)</label>
+              <div style="display:flex;gap:10px;align-items:center;">
+                <input type="color" value="#0A1628" style="width:48px;height:38px;border-radius:8px;border:1px solid var(--border);cursor:pointer;" onchange="previewColor('--navy',this.value)">
+                <input class="ctrl-input" value="#0A1628" dir="ltr" style="flex:1;">
+              </div>
+            </div>
+            <div class="ctrl-group" style="margin-bottom:20px;">
+              <label data-ar="اللون الأزرق" data-en="Blue Color">اللون الأزرق</label>
+              <div style="display:flex;gap:10px;align-items:center;">
+                <input type="color" value="#1B4F8C" style="width:48px;height:38px;border-radius:8px;border:1px solid var(--border);cursor:pointer;">
+                <input class="ctrl-input" value="#1B4F8C" dir="ltr" style="flex:1;">
+              </div>
+            </div>
+            <button class="save-btn" onclick="saveInfo()">💾 <span data-ar="حفظ الألوان" data-en="Save Colors">حفظ الألوان</span></button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title" data-ar="إعدادات العرض" data-en="Display Settings">إعدادات العرض</div></div>
+          <div class="card-body">
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div class="ctrl-toggle"><span style="font-size:13px;font-weight:600;" data-ar="شريط رؤية ٢٠٣٠" data-en="Vision 2030 Bar">شريط رؤية ٢٠٣٠</span><label class="toggle-sw"><input type="checkbox" checked><span class="toggle-track"></span></label></div>
+              <div class="ctrl-toggle"><span style="font-size:13px;font-weight:600;" data-ar="زر تبديل اللغة" data-en="Language Toggle">زر تبديل اللغة</span><label class="toggle-sw"><input type="checkbox" checked><span class="toggle-track"></span></label></div>
+              <div class="ctrl-toggle"><span style="font-size:13px;font-weight:600;" data-ar="قسم آراء العملاء" data-en="Testimonials Section">قسم آراء العملاء</span><label class="toggle-sw"><input type="checkbox" checked><span class="toggle-track"></span></label></div>
+              <div class="ctrl-toggle"><span style="font-size:13px;font-weight:600;" data-ar="تأثيرات التمرير" data-en="Scroll Animations">تأثيرات التمرير</span><label class="toggle-sw"><input type="checkbox" checked><span class="toggle-track"></span></label></div>
+              <div class="ctrl-toggle"><span style="font-size:13px;font-weight:600;" data-ar="النوافذ المنبثقة للخدمات" data-en="Service Modals">النوافذ المنبثقة للخدمات</span><label class="toggle-sw"><input type="checkbox" checked><span class="toggle-track"></span></label></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: SEO ═══ -->
+    <div class="page" id="page-seo">
+      <div class="card">
+        <div class="card-header"><div class="card-title" data-ar="إعدادات SEO" data-en="SEO Settings">إعدادات SEO</div></div>
+        <div class="card-body">
+          <div class="ctrl-row">
+            <div class="ctrl-group"><label data-ar="عنوان الصفحة (عربي)" data-en="Page Title (AR)">عنوان الصفحة (عربي)</label><input class="ctrl-input" value="الرمال الزرقاء | للمقاولات العامة"></div>
+            <div class="ctrl-group"><label data-ar="عنوان الصفحة (إنجليزي)" data-en="Page Title (EN)">عنوان الصفحة (إنجليزي)</label><input class="ctrl-input" value="Alzarqa Alremal | General Contracting" dir="ltr"></div>
+          </div>
+          <div class="ctrl-group" style="margin-bottom:14px;"><label data-ar="الوصف التعريفي (عربي)" data-en="Meta Description (AR)">الوصف التعريفي (عربي)</label><textarea class="ctrl-textarea" style="min-height:70px">شركة الرمال الزرقاء للمقاولات العامة — خبرة أكثر من 20 عاماً في تنفيذ المشاريع الإنشائية</textarea></div>
+          <div class="ctrl-group" style="margin-bottom:14px;"><label data-ar="الوصف التعريفي (إنجليزي)" data-en="Meta Description (EN)">الوصف التعريفي (إنجليزي)</label><textarea class="ctrl-textarea" style="min-height:70px" dir="ltr">Alzarqa Alremal General Contracting — 20+ years of construction expertise in Saudi Arabia</textarea></div>
+          <div class="ctrl-group" style="margin-bottom:20px;"><label data-ar="الكلمات المفتاحية" data-en="Keywords">الكلمات المفتاحية</label><input class="ctrl-input" value="مقاولات, بناء, الرمال الزرقاء, المنطقة الشرقية, الدمام"></div>
+          <button class="save-btn" onclick="saveInfo()">💾 <span data-ar="حفظ SEO" data-en="Save SEO">حفظ SEO</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: SETTINGS ═══ -->
+    <div class="page" id="page-settings">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header"><div class="card-title" data-ar="تغيير كلمة المرور" data-en="Change Password">تغيير كلمة المرور</div></div>
+          <div class="card-body">
+            <div class="ctrl-group" style="margin-bottom:12px;"><label data-ar="كلمة المرور الحالية" data-en="Current Password">كلمة المرور الحالية</label><input type="password" class="ctrl-input" placeholder="••••••••" dir="ltr"></div>
+            <div class="ctrl-group" style="margin-bottom:12px;"><label data-ar="كلمة المرور الجديدة" data-en="New Password">كلمة المرور الجديدة</label><input type="password" class="ctrl-input" placeholder="••••••••" dir="ltr"></div>
+            <div class="ctrl-group" style="margin-bottom:20px;"><label data-ar="تأكيد كلمة المرور" data-en="Confirm Password">تأكيد كلمة المرور</label><input type="password" class="ctrl-input" placeholder="••••••••" dir="ltr"></div>
+            <button class="save-btn" onclick="saveInfo()">🔒 <span data-ar="تحديث كلمة المرور" data-en="Update Password">تحديث كلمة المرور</span></button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title" data-ar="إعدادات النظام" data-en="System Settings">إعدادات النظام</div></div>
+          <div class="card-body">
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div class="ctrl-toggle"><span style="font-size:13px;font-weight:600;" data-ar="تفعيل تتبع الزوار" data-en="Enable Visitor Tracking">تفعيل تتبع الزوار</span><label class="toggle-sw"><input type="checkbox" checked><span class="toggle-track"></span></label></div>
+              <div class="ctrl-toggle"><span style="font-size:13px;font-weight:600;" data-ar="إشعارات الاستفسارات" data-en="Inquiry Notifications">إشعارات الاستفسارات</span><label class="toggle-sw"><input type="checkbox" checked><span class="toggle-track"></span></label></div>
+              <div class="ctrl-toggle"><span style="font-size:13px;font-weight:600;" data-ar="وضع الصيانة" data-en="Maintenance Mode">وضع الصيانة</span><label class="toggle-sw"><input type="checkbox"><span class="toggle-track"></span></label></div>
+              <div class="ctrl-toggle"><span style="font-size:13px;font-weight:600;" data-ar="النسخ الاحتياطي التلقائي" data-en="Auto Backup">النسخ الاحتياطي التلقائي</span><label class="toggle-sw"><input type="checkbox" checked><span class="toggle-track"></span></label></div>
+            </div>
+            <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border);">
+              <button class="del-btn" onclick="confirmReset()">🗑️ <span data-ar="حذف بيانات الزوار" data-en="Clear Visitor Data">حذف بيانات الزوار</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ═══════════ DATA ═══════════
+const CREDS = { user: 'admin', pass: 'admin123' };
+let adminLang = 'ar';
+
+const VISITORS = [
+  { id:1,  flag:'🇸🇦', country:'السعودية',      countryEn:'Saudi Arabia',   city:'الدمام',     cityEn:'Dammam',     device:'📱', browser:'Chrome',  page:'الرئيسية',  pageEn:'Home',     time:'منذ 2 دقيقة',  dur:'5:12',  status:'online' },
+  { id:2,  flag:'🇸🇦', country:'السعودية',      countryEn:'Saudi Arabia',   city:'الرياض',     cityEn:'Riyadh',     device:'💻', browser:'Safari',  page:'الخدمات',   pageEn:'Services', time:'منذ 5 دقائق',  dur:'8:43',  status:'online' },
+  { id:3,  flag:'🇦🇪', country:'الإمارات',      countryEn:'UAE',            city:'دبي',        cityEn:'Dubai',      device:'📱', browser:'Chrome',  page:'المشاريع',  pageEn:'Projects', time:'منذ 8 دقائق',  dur:'3:21',  status:'online' },
+  { id:4,  flag:'🇸🇦', country:'السعودية',      countryEn:'Saudi Arabia',   city:'جدة',        cityEn:'Jeddah',     device:'💻', browser:'Firefox', page:'من نحن',    pageEn:'About',    time:'منذ 15 دقيقة', dur:'12:05', status:'offline' },
+  { id:5,  flag:'🇰🇼', country:'الكويت',        countryEn:'Kuwait',         city:'الكويت',     cityEn:'Kuwait City',device:'📱', browser:'Safari',  page:'تواصل',     pageEn:'Contact',  time:'منذ 22 دقيقة', dur:'2:55',  status:'offline' },
+  { id:6,  flag:'🇶🇦', country:'قطر',           countryEn:'Qatar',          city:'الدوحة',     cityEn:'Doha',       device:'📟', browser:'Edge',    page:'الرئيسية',  pageEn:'Home',     time:'منذ 35 دقيقة', dur:'4:10',  status:'offline' },
+  { id:7,  flag:'🇧🇭', country:'البحرين',       countryEn:'Bahrain',        city:'المنامة',    cityEn:'Manama',     device:'💻', browser:'Chrome',  page:'الخدمات',   pageEn:'Services', time:'منذ 48 دقيقة', dur:'9:30',  status:'offline' },
+  { id:8,  flag:'🇯🇴', country:'الأردن',        countryEn:'Jordan',         city:'عمّان',      cityEn:'Amman',      device:'📱', browser:'Chrome',  page:'المشاريع',  pageEn:'Projects', time:'منذ ساعة',     dur:'6:45',  status:'offline' },
+  { id:9,  flag:'🇪🇬', country:'مصر',           countryEn:'Egypt',          city:'القاهرة',    cityEn:'Cairo',      device:'📱', browser:'Safari',  page:'الرئيسية',  pageEn:'Home',     time:'منذ ساعتين',   dur:'1:52',  status:'offline' },
+  { id:10, flag:'🇬🇧', country:'المملكة المتحدة',countryEn:'UK',            city:'لندن',       cityEn:'London',     device:'💻', browser:'Chrome',  page:'من نحن',    pageEn:'About',    time:'منذ 3 ساعات',  dur:'3:08',  status:'offline' },
+];
+
+const INQUIRIES = [
+  { id:1, name:'أحمد العمري',    phone:'+966501234567', email:'ahmed@email.com',  type:'مبنى تجاري',    date:'اليوم 10:23',   status:'new'    },
+  { id:2, name:'فهد الشمري',    phone:'+966509876543', email:'fahad@email.com',  type:'مشروع سكني',    date:'اليوم 09:15',   status:'new'    },
+  { id:3, name:'محمد القحطاني', phone:'+966554321098', email:'mq@company.com',   type:'منشأة صناعية',  date:'أمس 14:30',     status:'new'    },
+  { id:4, name:'خالد السلمي',   phone:'+966561234567', email:'ks@email.com',     type:'بنية تحتية',    date:'أمس 11:05',     status:'new'    },
+  { id:5, name:'سارة المالكي',  phone:'+966578901234', email:'sara@email.com',   type:'صيانة وترميم',  date:'أمس 08:42',     status:'new'    },
+  { id:6, name:'عبدالله الدوسري',phone:'+966512345678',email:'ad@mail.com',      type:'مشروع ديني',    date:'منذ 3 أيام',    status:'replied'},
+  { id:7, name:'James Wilson',  phone:'+447700900123', email:'jw@corp.com',      type:'Commercial',    date:'منذ 4 أيام',    status:'replied'},
+];
+
+const SERVICES_DATA = [
+  { icon:'🏢', ar:'المباني التجارية والإدارية', en:'Commercial & Office Buildings' },
+  { icon:'🏘️', ar:'المشاريع السكنية',           en:'Residential Projects' },
+  { icon:'🏭', ar:'المنشآت الصناعية',            en:'Industrial Facilities' },
+  { icon:'🛣️', ar:'البنية التحتية والطرق',       en:'Infrastructure & Roads' },
+  { icon:'🕌', ar:'المشاريع الحكومية والدينية',   en:'Government & Religious Projects' },
+  { icon:'🔧', ar:'الصيانة والترميم',             en:'Maintenance & Renovation' },
+];
+
+const PROJECTS_DATA = [
+  { icon:'🏙️', ar:'برج الرمال — الدمام',     en:'Al-Rimal Tower — Dammam',        loc:'الدمام',  cat:'مميز'  },
+  { icon:'🏢', ar:'مركز أعمال الخليج',         en:'Gulf Business Center',           loc:'الخبر',   cat:'تجاري' },
+  { icon:'🏡', ar:'مجمع الواحة السكني',         en:'Al-Waha Residential Complex',   loc:'الرياض',  cat:'سكني'  },
+  { icon:'🌉', ar:'جسر الملك فيصل',             en:'King Faisal Bridge',            loc:'جدة',     cat:'بنية'  },
+  { icon:'🕌', ar:'مسجد النور الكبير',          en:'Al-Nour Grand Mosque',          loc:'الدمام',  cat:'ديني'  },
+];
+
+// ═══════════ LOGIN ═══════════
+let loginLangEn = false;
+function toggleLoginLang(){
+  loginLangEn = !loginLangEn;
+  document.querySelector('.login-lang').textContent = loginLangEn ? '🌐 عربي' : '🌐 English';
+  document.getElementById('l-title').textContent  = loginLangEn ? 'Admin Dashboard'  : 'لوحة التحكم';
+  document.getElementById('l-sub').textContent    = loginLangEn ? 'ALREMAL ALZARQA · ADMIN PANEL' : 'ALREMAL ALZARQA · ADMIN PANEL';
+  document.getElementById('l-user').textContent   = loginLangEn ? 'Username' : 'اسم المستخدم';
+  document.getElementById('l-pass').textContent   = loginLangEn ? 'Password' : 'كلمة المرور';
+  document.getElementById('l-btn').textContent    = loginLangEn ? 'Login →'  : 'دخول →';
+  document.getElementById('l-err').textContent    = loginLangEn ? '❌ Invalid credentials' : '❌ بيانات الدخول غير صحيحة';
+}
+
+function doLogin(){
+  const u = document.getElementById('inp-user').value.trim();
+  const p = document.getElementById('inp-pass').value;
+  if(u === CREDS.user && p === CREDS.pass){
+    document.getElementById('login-screen').style.opacity = '0';
+    document.getElementById('login-screen').style.transition = 'opacity .4s';
+    setTimeout(()=>{ document.getElementById('login-screen').style.display='none'; document.getElementById('app').style.display='flex'; initApp(); }, 400);
+  } else {
+    const e = document.getElementById('l-err');
+    e.style.display='block';
+    document.getElementById('inp-pass').value='';
+    setTimeout(()=>e.style.display='none', 3000);
+  }
+}
+document.addEventListener('keydown', e=>{ if(e.key==='Enter' && document.getElementById('login-screen').style.display !== 'none') doLogin(); });
+
+function doLogout(){
+  document.getElementById('app').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('login-screen').style.opacity='1';
+  document.getElementById('inp-user').value='';
+  document.getElementById('inp-pass').value='';
+}
+
+// ═══════════ APP INIT ═══════════
+function initApp(){
+  renderVisitorsTable();
+  renderFullVisitors();
+  renderInquiries();
+  renderServicesEditor();
+  renderProjectsEditor();
+  buildVisitsChart();
+  buildMonthlyChart();
+  buildCountriesChart();
+  buildMapDots();
+  startLiveUpdate();
+}
+
+// ═══════════ NAVIGATION ═══════════
+const PAGE_TITLES = {
+  dashboard: {ar:'لوحة البيانات',    en:'Dashboard'},
+  visitors:  {ar:'الزوار',           en:'Visitors'},
+  analytics: {ar:'الإحصائيات',       en:'Analytics'},
+  inquiries: {ar:'الاستفسارات',      en:'Inquiries'},
+  'site-info':{ar:'معلومات الشركة',  en:'Company Info'},
+  services:  {ar:'إدارة الخدمات',    en:'Manage Services'},
+  projects:  {ar:'إدارة المشاريع',   en:'Manage Projects'},
+  hero:      {ar:'الواجهة الرئيسية', en:'Hero Section'},
+  appearance:{ar:'المظهر والألوان',  en:'Appearance'},
+  seo:       {ar:'SEO',              en:'SEO Settings'},
+  settings:  {ar:'إعدادات النظام',   en:'System Settings'},
+};
+
+function showPage(id, el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(el) el.classList.add('active');
+  const t = PAGE_TITLES[id] || {ar:id,en:id};
+  document.getElementById('pg-title').textContent = adminLang==='ar' ? t.ar : t.en;
+  window.scrollTo(0,0);
+}
+
+// ═══════════ LANGUAGE ═══════════
+function toggleLang(){
+  adminLang = adminLang==='ar' ? 'en' : 'ar';
+  const isEn = adminLang==='en';
+  const html = document.getElementById('html-root');
+  html.setAttribute('lang', adminLang);
+  html.setAttribute('dir', isEn ? 'ltr' : 'rtl');
+  document.body.classList.toggle('en', isEn);
+  document.getElementById('lang-lbl').textContent = isEn ? 'العربية' : 'English';
+  // Translate all data-ar/data-en
+  document.querySelectorAll('[data-ar]').forEach(el=>{
+    if(el.children.length===0) el.textContent = el.getAttribute('data-'+(adminLang));
+  });
+  // Section labels
+  document.getElementById('ns-main').textContent    = isEn ? 'MAIN' : 'الرئيسية';
+  document.getElementById('ns-content').textContent = isEn ? 'CONTENT' : 'المحتوى';
+  document.getElementById('ns-settings').textContent= isEn ? 'SETTINGS' : 'الإعدادات';
+  document.getElementById('s-brand').textContent    = isEn ? 'Admin Panel' : 'لوحة التحكم';
+  document.getElementById('s-username').textContent = isEn ? 'System Admin' : 'مدير النظام';
+  document.getElementById('s-role').textContent     = isEn ? 'Super Admin' : 'مشرف رئيسي';
+  document.getElementById('l-out').textContent      = isEn ? '⬅ Logout' : '⬅ تسجيل الخروج';
+  document.getElementById('pg-sub').textContent     = isEn ? 'Welcome back — Last updated: Now' : 'مرحباً بك — آخر تحديث: الآن';
+  renderVisitorsTable();
+  renderFullVisitors();
+  renderInquiries();
+}
+
+// ═══════════ VISITORS TABLE ═══════════
+function renderVisitorsTable(){
+  const isEn = adminLang==='en';
+  const rows = VISITORS.slice(0,5).map(v=>`
+    <tr>
+      <td>${v.flag} ${isEn ? v.countryEn : v.country}</td>
+      <td>${isEn ? v.cityEn : v.city}</td>
+      <td>${v.device}</td>
+      <td><span style="color:var(--blue);font-weight:600;">${isEn ? v.pageEn : v.page}</span></td>
+      <td>${v.dur}</td>
+      <td>${v.status==='online'
+        ? `<span class="badge badge-green"><span class="online-dot"></span> ${isEn?'Online':'متصل'}</span>`
+        : `<span class="badge badge-gray">${isEn?'Left':'غادر'}</span>`}</td>
+    </tr>`).join('');
+  const t = document.getElementById('recent-visitors-tbl');
+  if(t) t.innerHTML = rows;
+}
+
+function renderFullVisitors(filter='all'){
+  const isEn = adminLang==='en';
+  let list = VISITORS;
+  if(filter==='online') list = list.filter(v=>v.status==='online');
+  else if(filter==='sa') list = list.filter(v=>v.country==='السعودية');
+  const rows = list.map((v,i)=>`
+    <tr>
+      <td style="color:var(--muted);font-size:12px;">${i+1}</td>
+      <td>${v.flag} ${isEn ? v.countryEn : v.country}</td>
+      <td>${isEn ? v.cityEn : v.city}</td>
+      <td>${v.device}</td>
+      <td style="color:var(--muted);font-size:12px;">${v.browser}</td>
+      <td><span style="color:var(--blue);font-weight:600;font-size:12.5px;">${isEn ? v.pageEn : v.page}</span></td>
+      <td style="color:var(--muted);font-size:12px;">${v.time}</td>
+      <td style="font-weight:600;">${v.dur}</td>
+      <td>${v.status==='online'
+        ? `<span class="badge badge-green"><span class="online-dot"></span> ${isEn?'Online':'متصل'}</span>`
+        : `<span class="badge badge-gray">${isEn?'Offline':'غادر'}</span>`}</td>
+    </tr>`).join('');
+  const t = document.getElementById('visitors-tbody');
+  if(t) t.innerHTML = rows;
+}
+
+function filterVisitors(v){ renderFullVisitors(v); }
+
+function exportVisitors(){
+  const isEn = adminLang==='en';
+  let csv = 'Country,City,Device,Browser,Page,Time,Duration,Status\n';
+  VISITORS.forEach(v=>{
+    csv += `"${isEn?v.countryEn:v.country}","${isEn?v.cityEn:v.city}","${v.device}","${v.browser}","${isEn?v.pageEn:v.page}","${v.time}","${v.dur}","${v.status}"\n`;
+  });
+  const blob = new Blob([csv], {type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'visitors.csv';
+  a.click();
+  showToast(isEn ? '✅ CSV exported successfully' : '✅ تم تصدير CSV بنجاح');
+}
+
+// ═══════════ INQUIRIES ═══════════
+function renderInquiries(){
+  const isEn = adminLang==='en';
+  const statusMap = { new: {ar:'جديد', en:'New', cls:'badge-red'}, replied: {ar:'تم الرد', en:'Replied', cls:'badge-green'} };
+  const rows = INQUIRIES.map(inq=>{
+    const s = statusMap[inq.status];
+    return `<tr>
+      <td style="color:var(--muted);font-size:12px;">${inq.id}</td>
+      <td style="font-weight:700;">${inq.name}</td>
+      <td style="direction:ltr;font-size:12px;">${inq.phone}</td>
+      <td style="font-size:12px;color:var(--muted);">${inq.email}</td>
+      <td><span class="badge badge-blue">${inq.type}</span></td>
+      <td style="font-size:12px;color:var(--muted);">${inq.date}</td>
+      <td><span class="badge ${s.cls}">${isEn?s.en:s.ar}</span></td>
+      <td>
+        <button style="padding:5px 12px;background:rgba(27,79,140,.1);border:1px solid rgba(27,79,140,.25);color:var(--blue);border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;" onclick="replyInq(${inq.id})">
+          ${isEn ? 'Reply' : 'رد'}
+        </button>
+      </td>
+    </tr>`;
+  }).join('');
+  const t = document.getElementById('inquiries-tbody');
+  if(t) t.innerHTML = rows;
+}
+
+function replyInq(id){
+  const isEn = adminLang==='en';
+  showToast(isEn ? `📧 Opening reply for inquiry #${id}` : `📧 فتح الرد على الاستفسار #${id}`);
+}
+
+// ═══════════ SERVICES EDITOR ═══════════
+function renderServicesEditor(){
+  const isEn = adminLang==='en';
+  const html = SERVICES_DATA.map((s,i)=>`
+    <div class="card" style="margin-bottom:14px;">
+      <div class="card-header">
+        <div class="card-title">${s.icon} ${isEn?s.en:s.ar}</div>
+        <div style="display:flex;gap:8px;">
+          <span class="badge badge-green">${isEn?'Active':'مفعّل'}</span>
+          <button class="del-btn" style="padding:5px 12px;font-size:11px;" onclick="showToast('${isEn?'Service hidden':'تم إخفاء الخدمة'}')">🙈 ${isEn?'Hide':'إخفاء'}</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="ctrl-row">
+          <div class="ctrl-group"><label>${isEn?'Name (AR)':'الاسم (عربي)'}</label><input class="ctrl-input" value="${s.ar}"></div>
+          <div class="ctrl-group"><label>${isEn?'Name (EN)':'الاسم (إنجليزي)'}</label><input class="ctrl-input" value="${s.en}" dir="ltr"></div>
+        </div>
+      </div>
+    </div>`).join('');
+  const c = document.getElementById('services-list');
+  if(c) c.innerHTML = html;
+}
+
+// ═══════════ PROJECTS EDITOR ═══════════
+function renderProjectsEditor(){
+  const isEn = adminLang==='en';
+  const html = PROJECTS_DATA.map((p,i)=>`
+    <div class="card" style="margin-bottom:14px;">
+      <div class="card-header">
+        <div class="card-title">${p.icon} ${isEn?p.en:p.ar}</div>
+        <div style="display:flex;gap:8px;">
+          <span class="badge badge-gold">${p.cat}</span>
+          <button class="del-btn" style="padding:5px 12px;font-size:11px;" onclick="showToast('${isEn?'Project removed':'تم حذف المشروع'}')">🗑️ ${isEn?'Delete':'حذف'}</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="ctrl-row">
+          <div class="ctrl-group"><label>${isEn?'Name (AR)':'الاسم (عربي)'}</label><input class="ctrl-input" value="${p.ar}"></div>
+          <div class="ctrl-group"><label>${isEn?'Name (EN)':'الاسم (إنجليزي)'}</label><input class="ctrl-input" value="${p.en}" dir="ltr"></div>
+        </div>
+        <div class="ctrl-group"><label>${isEn?'Location':'الموقع'}</label><input class="ctrl-input" value="${p.loc}"></div>
+      </div>
+    </div>`).join('');
+  const c = document.getElementById('projects-list');
+  if(c) c.innerHTML = html;
+}
+
+function addProject(){
+  const isEn = adminLang==='en';
+  const name = document.getElementById('np-name-ar').value;
+  if(!name){ showToast(isEn?'❌ Please enter project name':'❌ أدخل اسم المشروع'); return; }
+  showToast(isEn ? '✅ Project added successfully' : '✅ تم إضافة المشروع بنجاح');
+  document.getElementById('np-name-ar').value='';
+  document.getElementById('np-name-en').value='';
+  document.getElementById('np-loc').value='';
+  document.getElementById('np-desc').value='';
+}
+
+// ═══════════ CHARTS ═══════════
+function buildVisitsChart(){
+  const days = ['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'];
+  const vals  = [145, 198, 172, 234, 189, 267, 203];
+  const max = Math.max(...vals);
+  const c = document.getElementById('visits-chart');
+  if(!c) return;
+  c.innerHTML = vals.map((v,i)=>`
+    <div class="chart-bar-group" title="${days[i]}: ${v}">
+      <div class="chart-bar" style="height:${(v/max)*100}%;background:linear-gradient(180deg,var(--gold),var(--gold-dark));opacity:${i===5?1:.7}"></div>
+      <span class="chart-lbl">${days[i].slice(0,2)}</span>
+    </div>`).join('');
+}
+
+function buildMonthlyChart(){
+  const months = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  const vals   = [820,940,780,1100,1250,1180,1320,1490,1380,1650,1720,1847];
+  const max = Math.max(...vals);
+  const c = document.getElementById('monthly-chart');
+  if(!c) return;
+  c.innerHTML = vals.map((v,i)=>`
+    <div class="chart-bar-group" title="${months[i]}: ${v}">
+      <div class="chart-bar" style="height:${(v/max)*100}%;background:linear-gradient(180deg,${i===11?'#10B981,#059669':'var(--blue),#1A3560'});"></div>
+      <span class="chart-lbl">${months[i].slice(0,3)}</span>
+    </div>`).join('');
+}
+
+function buildCountriesChart(){
+  const data = [
+    {flag:'🇸🇦', name:'السعودية', pct:58, color:'linear-gradient(90deg,var(--gold),var(--gold-dark))'},
+    {flag:'🇦🇪', name:'الإمارات', pct:18, color:'linear-gradient(90deg,#3B82F6,#1D4ED8)'},
+    {flag:'🇰🇼', name:'الكويت',   pct:10, color:'linear-gradient(90deg,#8B5CF6,#6D28D9)'},
+    {flag:'🇶🇦', name:'قطر',      pct:7,  color:'linear-gradient(90deg,#10B981,#059669)'},
+    {flag:'🌍', name:'أخرى',      pct:7,  color:'linear-gradient(90deg,#6B7280,#374151)'},
+  ];
+  const c = document.getElementById('countries-chart');
+  if(!c) return;
+  c.innerHTML = data.map(d=>`
+    <div class="progress-item">
+      <div class="progress-top">
+        <span class="progress-name">${d.flag} ${d.name}</span>
+        <span class="progress-pct">${d.pct}%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" style="width:${d.pct}%;background:${d.color}"></div></div>
+    </div>`).join('');
+}
+
+function buildMapDots(){
+  const dots = [
+    {top:'38%',left:'58%',delay:'0s'},{top:'35%',left:'55%',delay:'.5s'},
+    {top:'40%',left:'60%',delay:'1s'},{top:'30%',left:'65%',delay:'1.5s'},
+    {top:'45%',left:'52%',delay:'.8s'},{top:'33%',left:'62%',delay:'1.3s'},
+    {top:'20%',left:'50%',delay:'.3s'},{top:'55%',left='45%'||'45%',delay:'.7s'},
+  ];
+  const c = document.getElementById('map-dots');
+  if(!c) return;
+  c.innerHTML = dots.map(d=>`<div class="map-dot" style="top:${d.top};left:${d.left};animation-delay:${d.delay};"></div>`).join('');
+}
+
+// ═══════════ LIVE UPDATES ═══════════
+function startLiveUpdate(){
+  setInterval(()=>{
+    const base = 3;
+    const online = base + Math.floor(Math.random()*3);
+    const el1 = document.getElementById('s-online');
+    const el2 = document.getElementById('v-online');
+    const el3 = document.getElementById('online-count');
+    if(el1) el1.textContent = online;
+    if(el2) el2.textContent = online;
+    if(el3) el3.textContent = online;
+    const tv = document.getElementById('s-total-visits');
+    if(tv){
+      let n = parseInt(tv.textContent.replace(',',''));
+      if(Math.random()>0.7){ n++; tv.textContent = n.toLocaleString('ar-SA'); }
+    }
+  }, 5000);
+}
+
+// ═══════════ HELPERS ═══════════
+function saveInfo(){
+  const isEn = adminLang==='en';
+  showToast(isEn ? '✅ Saved successfully!' : '✅ تم الحفظ بنجاح!');
+}
+
+function previewColor(v, c){
+  document.documentElement.style.setProperty(v, c);
+}
+
+function confirmReset(){
+  const isEn = adminLang==='en';
+  if(confirm(isEn ? 'Are you sure you want to clear visitor data?' : 'هل أنت متأكد من حذف بيانات الزوار؟')){
+    showToast(isEn ? '🗑️ Visitor data cleared' : '🗑️ تم حذف بيانات الزوار');
+  }
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3000);
+}
+
+// Enter key on login
+document.getElementById('inp-pass').addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
+</script>
+</body>
+</html>
